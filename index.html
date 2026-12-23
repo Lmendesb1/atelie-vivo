@@ -1,0 +1,96 @@
+<!--
+  Ateliê Vivo — playground de design interativo
+  Criador: Lucas Mendes (webdesigner e desenvolvedor front-end, Braga)
+  Início do projeto: 23/12/2026
+  Ideia: o visitante mexe nas cores, na tipografia e nas formas
+  e vê o design mudar na hora, sem nenhuma API externa.
+-->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ateliê Vivo — playground de design interativo | Lucas Mendes</title>
+  <meta name="description" content="Projeto interativo de portfólio de Lucas Mendes: mude cores, tipografia e formas e veja o design nascer em tempo real. HTML, CSS e JavaScript puro, sem APIs externas.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <!-- Fundo generativo: as partículas reagem ao mouse e ao toque -->
+  <canvas id="fundo" aria-hidden="true"></canvas>
+
+  <header class="topo">
+    <p class="marca">Lucas Mendes <span>· webdesigner</span></p>
+    <a class="link-github" href="https://github.com/Lmendesb1/atelie-vivo" target="_blank" rel="noopener">Ver o código no GitHub</a>
+  </header>
+
+  <main class="palco">
+    <section class="intro">
+      <p class="etiqueta">Projeto interativo de portfólio</p>
+      <h1>Ateliê Vivo</h1>
+      <p class="resumo">
+        Um playground onde o design acontece na sua frente: escolha uma paleta,
+        troque a tipografia, arredonde os cantos e veja o cartaz mudar em tempo real.
+        Depois, copie os tokens de CSS e use no seu próprio projeto.
+      </p>
+      <p class="dica">Dica: passe o mouse pelo fundo e clique para soltar uma onda de partículas.</p>
+    </section>
+
+    <!-- Cartaz vivo: tudo aqui obedece às variáveis de CSS -->
+    <section class="cartaz" id="cartaz" aria-label="Pré-visualização do design">
+      <p class="cartaz-etiqueta" id="cartaz-etiqueta">Coleção 2026</p>
+      <h2 class="cartaz-titulo" id="cartaz-titulo">Design que respira</h2>
+      <p class="cartaz-texto">
+        Cores, ritmo e forma trabalhando juntos. Este cartaz é só HTML e CSS —
+        quem manda nele são as suas escolhas aqui do lado.
+      </p>
+      <div class="cartaz-acoes">
+        <button type="button" class="botao-principal" id="botao-surpresa">Surpreenda-me</button>
+        <span class="cartaz-selo" aria-hidden="true">✦</span>
+      </div>
+    </section>
+
+    <section class="painel" aria-label="Controles do design">
+      <h2 class="painel-titulo">Mexa aqui</h2>
+
+      <fieldset class="grupo">
+        <legend>Paleta de cores</legend>
+        <div class="opcoes" id="paletas"></div>
+      </fieldset>
+
+      <fieldset class="grupo">
+        <legend>Tipografia</legend>
+        <div class="opcoes" id="tipografias"></div>
+      </fieldset>
+
+      <div class="grupo">
+        <label for="cantos">Cantos arredondados <output id="cantos-valor">24px</output></label>
+        <input type="range" id="cantos" min="0" max="48" value="24" step="2">
+      </div>
+
+      <div class="grupo">
+        <label for="respiro">Respiro (espaçamento) <output id="respiro-valor">28px</output></label>
+        <input type="range" id="respiro" min="12" max="56" value="28" step="2">
+      </div>
+
+      <div class="grupo linha">
+        <label class="interruptor">
+          <input type="checkbox" id="movimento" checked>
+          <span>Partículas em movimento</span>
+        </label>
+      </div>
+
+      <div class="grupo acoes-finais">
+        <button type="button" id="copiar-css">Copiar tokens de CSS</button>
+        <button type="button" id="repor" class="secundario">Repor padrão</button>
+      </div>
+      <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Feito por <strong>Lucas Mendes</strong> com HTML, CSS e JavaScript puro — sem frameworks, sem APIs, sem custo.</p>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,1 +1,76 @@
-# atelie-vivo
+# Ateliê Vivo 🎨
+
+> Um playground de design interativo: o visitante muda cores, tipografia e formas
+> e vê o design nascer em tempo real — depois copia os tokens de CSS e usa onde quiser.
+
+**Criador:** Lucas Mendes — webdesigner e desenvolvedor front-end, Braga 🇵🇹
+**Início do projeto:** 23/12/2026
+**Estado:** em desenvolvimento ativo, com evolução diária
+
+## O que dá para fazer aqui
+
+- 🎨 **5 paletas de cores** completas, incluindo temas claros e escuros
+- 🔤 **4 estilos de tipografia** usando só fontes do sistema (funciona offline)
+- 📐 **Sliders de forma e ritmo** — cantos arredondados e espaçamento ao vivo
+- ✨ **Fundo de partículas** em canvas que reage ao mouse, ao toque e a cliques
+- 🎲 **Botão "Surpreenda-me"** que gera uma combinação nova de design
+- 📋 **Copiar tokens de CSS** — o bloco `:root` pronto para colar em outro projeto
+- 💾 **Memória local** — as escolhas ficam guardadas no navegador do visitante
+
+## Como usar
+
+Não precisa instalar nada nem de servidor: baixe o projeto e abra o `index.html`
+no navegador. Também pode ser publicado gratuitamente no GitHub Pages.
+
+```bash
+git clone https://github.com/Lmendesb1/atelie-vivo.git
+cd atelie-vivo
+# abra o index.html no navegador — é só isso
+```
+
+## Tecnologias
+
+- **HTML5** semântico e acessível (foco visível, `aria-pressed`, `prefers-reduced-motion`)
+- **CSS3** com variáveis (design tokens), `color-mix()` e layout em grid responsivo
+- **JavaScript puro** — sem frameworks, sem bibliotecas, sem APIs externas, sem custos
+
+## Como o projeto está organizado
+
+```
+atelie-vivo/
+├── index.html          → estrutura da página
+├── assets/
+│   ├── css/style.css   → o visual inteiro nasce de variáveis de CSS
+│   └── js/app.js       → controles, estado e partículas do fundo
+└── README.md
+```
+
+A ideia central: o JavaScript nunca mexe no visual diretamente. Ele só troca os
+valores das variáveis de CSS (`--destaque`, `--cantos`, `--respiro`...) e o design
+inteiro acompanha. É assim que sistemas de design profissionais funcionam.
+
+## Roteiro de evolução
+
+Este projeto cresce um pouco todos os dias. Próximos passos planejados:
+
+- [ ] Exportar o cartaz como imagem PNG
+- [ ] Compartilhar o design por link (escolhas na URL)
+- [ ] Verificador de contraste (acessibilidade) das paletas
+- [ ] Galeria de combinações salvas pelo visitante
+- [ ] Modo de apresentação em tela cheia
+- [ ] Publicar no GitHub Pages com domínio próprio
+- [ ] Testes automatizados das funções principais
+
+## Sobre o autor
+
+Sou o **Lucas Mendes**, webdesigner e desenvolvedor front-end em Braga, Portugal,
+e professor de programação. Este projeto faz parte do meu portfólio público —
+cada commit conta um passo da construção.
+
+- GitHub: [@Lmendesb1](https://github.com/Lmendesb1)
+- Site: [lucasmendes.pt](https://lucasmendes.pt)
+- Instagram: [@lucasmendes.pt](https://www.instagram.com/lucasmendes.pt)
+
+---
+
+Feito com HTML, CSS e JavaScript puro. Sem pressa, um dia de cada vez. 🌱
