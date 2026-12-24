@@ -220,7 +220,10 @@ input[type="range"] { width: 100%; accent-color: var(--destaque); }
   border: 1px solid var(--destaque-2);
   background: var(--destaque-2);
   color: #06231d;
+  transition: transform 0.15s ease;
 }
+.acoes-finais button:hover { transform: translateY(-2px); }
+.acoes-finais button:active { transform: translateY(0); }
 .acoes-finais button.secundario {
   background: transparent;
   color: var(--texto);
