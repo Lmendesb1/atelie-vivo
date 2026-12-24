@@ -161,6 +161,9 @@ function ligarControles() {
   });
 
   document.getElementById("copiar-css").addEventListener("click", copiarTokens);
+
+  const botaoExportar = document.getElementById("exportar-png");
+  if (botaoExportar) botaoExportar.addEventListener("click", exportarCartaz);
 }
 
 function avisar(texto) {
@@ -192,6 +195,149 @@ async function copiarTokens() {
   } catch {
     avisar("O navegador bloqueou a cópia automática desta vez.");
   }
+}
+
+/* ---------- Exportar o cartaz como PNG ---------- */
+
+// Quebra um texto em linhas que cabem na largura dada
+function quebrarLinhas(contexto, texto, larguraMaxima) {
+  const linhas = [];
+  let linha = "";
+  for (const palavra of texto.split(" ")) {
+    const tentativa = linha ? linha + " " + palavra : palavra;
+    if (contexto.measureText(tentativa).width > larguraMaxima && linha) {
+      linhas.push(linha);
+      linha = palavra;
+    } else {
+      linha = tentativa;
+    }
+  }
+  if (linha) linhas.push(linha);
+  return linhas;
+}
+
+// Retângulo com cantos arredondados, desenhado à mão para funcionar em todo o lado
+function caminhoArredondado(contexto, x, y, largura, altura, raio) {
+  const r = Math.min(raio, largura / 2, altura / 2);
+  contexto.beginPath();
+  contexto.moveTo(x + r, y);
+  contexto.lineTo(x + largura - r, y);
+  contexto.arcTo(x + largura, y, x + largura, y + r, r);
+  contexto.lineTo(x + largura, y + altura - r);
+  contexto.arcTo(x + largura, y + altura, x + largura - r, y + altura, r);
+  contexto.lineTo(x + r, y + altura);
+  contexto.arcTo(x, y + altura, x, y + altura - r, r);
+  contexto.lineTo(x, y + r);
+  contexto.arcTo(x, y, x + r, y, r);
+  contexto.closePath();
+}
+
+// Redesenha o cartaz num canvas grande, com as escolhas atuais, e baixa como PNG.
+// Sem bibliotecas: é o mesmo design, só que pintado com a API de canvas.
+function exportarCartaz() {
+  const paleta = PALETAS[escolhas.paleta];
+  const cores = paleta.cores;
+  const tipo = TIPOGRAFIAS[escolhas.tipografia];
+
+  const largura = 1200;
+  const altura = 1500;
+  const desenho = document.createElement("canvas");
+  desenho.width = largura;
+  desenho.height = altura;
+  const ctx = desenho.getContext("2d");
+
+  // Fundo na cor da paleta, com dois brilhos suaves nos cantos
+  ctx.fillStyle = cores.fundo;
+  ctx.fillRect(0, 0, largura, altura);
+  for (const [x, y, cor] of [[180, 160, cores.destaque], [1040, 1340, cores.destaque2]]) {
+    const brilho = ctx.createRadialGradient(x, y, 0, x, y, 520);
+    brilho.addColorStop(0, cor + "55"); // o "55" é a transparência em hexadecimal
+    brilho.addColorStop(1, cor + "00");
+    ctx.fillStyle = brilho;
+    ctx.fillRect(0, 0, largura, altura);
+  }
+
+  // O cartão do cartaz, com os cantos que o visitante escolheu
+  const margem = 90;
+  const respiro = escolhas.respiro * 2;
+  caminhoArredondado(ctx, margem, margem, largura - margem * 2, altura - margem * 2, escolhas.cantos * 2);
+  ctx.fillStyle = cores.superficie;
+  ctx.fill();
+  ctx.strokeStyle = cores.destaque;
+  ctx.globalAlpha = 0.45;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  const x = margem + respiro;
+  const larguraTexto = largura - margem * 2 - respiro * 2;
+  let y = margem + respiro + 30;
+
+  // Etiqueta pequena no topo
+  ctx.fillStyle = cores.destaque2;
+  ctx.font = "700 34px system-ui, sans-serif";
+  ctx.fillText("C O L E Ç Ã O   2 0 2 6", x, y);
+  y += 70;
+
+  // Título na tipografia escolhida
+  ctx.fillStyle = cores.texto;
+  ctx.font = `${tipo.peso} 124px ${tipo.titulo}`;
+  for (const linha of quebrarLinhas(ctx, "Design que respira", larguraTexto)) {
+    y += 128;
+    ctx.fillText(linha, x, y);
+  }
+  y += 80;
+
+  // Texto de apoio
+  ctx.fillStyle = cores.textoSuave;
+  ctx.font = "42px system-ui, sans-serif";
+  const apoio = "Cores, ritmo e forma trabalhando juntos. Este cartaz nasceu no Ateliê Vivo, com as escolhas de quem o desenhou.";
+  for (const linha of quebrarLinhas(ctx, apoio, larguraTexto)) {
+    y += 60;
+    ctx.fillText(linha, x, y);
+  }
+  y += 90;
+
+  // Botão e selo, como na página
+  caminhoArredondado(ctx, x, y, 380, 92, 46);
+  ctx.fillStyle = cores.destaque;
+  ctx.fill();
+  ctx.fillStyle = "#1a1206";
+  ctx.font = "700 40px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("Surpreenda-me", x + 190, y + 60);
+  ctx.textAlign = "left";
+  ctx.fillStyle = cores.destaque2;
+  ctx.font = "72px system-ui, sans-serif";
+  ctx.fillText("✦", x + 430, y + 68);
+
+  // Rodapé do cartaz: as cores da paleta e a assinatura
+  const yRodape = altura - margem - respiro;
+  [cores.destaque, cores.destaque2, cores.texto, cores.textoSuave].forEach((cor, i) => {
+    ctx.beginPath();
+    ctx.arc(x + 24 + i * 64, yRodape - 70, 24, 0, Math.PI * 2);
+    ctx.fillStyle = cor;
+    ctx.fill();
+  });
+  ctx.fillStyle = cores.textoSuave;
+  ctx.font = "36px system-ui, sans-serif";
+  ctx.fillText(`Paleta “${paleta.nome}” · Ateliê Vivo, de Lucas Mendes`, x, yRodape);
+
+  // Baixa o PNG com um nome que diz qual foi a paleta usada
+  const nomePaleta = paleta.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/\s+/g, "-");
+  desenho.toBlob((blob) => {
+    if (!blob) {
+      avisar("Não consegui gerar a imagem desta vez.");
+      return;
+    }
+    const ligacao = document.createElement("a");
+    ligacao.href = URL.createObjectURL(blob);
+    ligacao.download = `atelie-vivo-${nomePaleta}.png`;
+    ligacao.click();
+    setTimeout(() => URL.revokeObjectURL(ligacao.href), 4000);
+    avisar("Cartaz exportado em PNG. É só partilhar!");
+  }, "image/png");
 }
 
 /* ---------- Partículas do fundo ---------- */
