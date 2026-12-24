@@ -15,6 +15,8 @@
 - ✨ **Fundo de partículas** em canvas que reage ao mouse, ao toque e a cliques
 - 🎲 **Botão "Surpreenda-me"** que gera uma combinação nova de design
 - 📋 **Copiar tokens de CSS** — o bloco `:root` pronto para colar em outro projeto
+- 🖼️ **Exportar o cartaz em PNG** — imagem de 1200×1500 desenhada em canvas,
+  com a paleta, a tipografia e os cantos escolhidos, pronta para partilhar
 - 💾 **Memória local** — as escolhas ficam guardadas no navegador do visitante
 
 ## Como usar
@@ -53,7 +55,7 @@ inteiro acompanha. É assim que sistemas de design profissionais funcionam.
 
 Este projeto cresce um pouco todos os dias. Próximos passos planejados:
 
-- [ ] Exportar o cartaz como imagem PNG
+- [x] Exportar o cartaz como imagem PNG
 - [ ] Compartilhar o design por link (escolhas na URL)
 - [ ] Verificador de contraste (acessibilidade) das paletas
 - [ ] Galeria de combinações salvas pelo visitante
