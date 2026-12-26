@@ -212,6 +212,8 @@ input[type="range"] { width: 100%; accent-color: var(--destaque); }
 
 .acoes-finais { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
 .acoes-finais button {
+  /* Com quatro ações, cada botão ocupa o espaço que sobra na linha */
+  flex: 1 1 150px;
   font: inherit;
   font-weight: 700;
   border-radius: 999px;
