@@ -5,6 +5,8 @@
   JavaScript puro, sem bibliotecas e sem chamadas externas.
   As escolhas do visitante ficam guardadas no navegador (localStorage),
   então o design continua do jeito que ele deixou quando voltar.
+  Elas também vivem na URL: quem abre um link partilhado vê exatamente
+  o mesmo design de quem o enviou.
 */
 
 "use strict";
@@ -48,12 +50,68 @@ const CHAVE = "atelie-vivo-escolhas";
 
 /* ---------- Estado ---------- */
 
+// Garante um número inteiro dentro do intervalo; fora disso, volta ao padrão
+function numeroEntre(valor, minimo, maximo, padrao) {
+  const numero = Number(valor);
+  if (!Number.isFinite(numero)) return padrao;
+  return Math.min(maximo, Math.max(minimo, Math.round(numero)));
+}
+
+// Limpa escolhas vindas da URL ou do navegador: um link mexido à mão
+// nunca quebra a página, só cai para valores seguros
+function escolhasValidas(brutas = {}) {
+  return {
+    paleta: numeroEntre(brutas.paleta, 0, PALETAS.length - 1, PADRAO.paleta),
+    tipografia: numeroEntre(brutas.tipografia, 0, TIPOGRAFIAS.length - 1, PADRAO.tipografia),
+    cantos: numeroEntre(brutas.cantos, 0, 48, PADRAO.cantos),
+    respiro: numeroEntre(brutas.respiro, 12, 56, PADRAO.respiro),
+    movimento: brutas.movimento === undefined
+      ? PADRAO.movimento
+      : brutas.movimento === true || brutas.movimento === "1" || brutas.movimento === "true",
+  };
+}
+
+// Lê só os parâmetros conhecidos, para o resto da URL não interferir
+function lerEscolhasDaUrl() {
+  const parametros = new URLSearchParams(location.search);
+  const daUrl = {};
+  for (const nome of ["paleta", "tipografia", "cantos", "respiro", "movimento"]) {
+    if (parametros.has(nome)) daUrl[nome] = parametros.get(nome);
+  }
+  return daUrl;
+}
+
 function carregarEscolhas() {
+  let guardadas = {};
   try {
-    const guardado = JSON.parse(localStorage.getItem(CHAVE));
-    return { ...PADRAO, ...guardado };
+    guardadas = JSON.parse(localStorage.getItem(CHAVE)) || {};
   } catch {
-    return { ...PADRAO };
+    guardadas = {};
+  }
+  // O link partilhado manda: quem abre vê o design de quem enviou,
+  // não o que tinha guardado no próprio navegador
+  return escolhasValidas({ ...guardadas, ...lerEscolhasDaUrl() });
+}
+
+// O design atual em formato de URL, legível e fácil de partilhar:
+// ?paleta=2&tipografia=1&cantos=32&respiro=40&movimento=1
+function parametrosDoDesign() {
+  return new URLSearchParams({
+    paleta: String(escolhas.paleta),
+    tipografia: String(escolhas.tipografia),
+    cantos: String(escolhas.cantos),
+    respiro: String(escolhas.respiro),
+    movimento: escolhas.movimento ? "1" : "0",
+  });
+}
+
+// Mantém a barra de endereços sempre com o design atual, sem recarregar a página
+function atualizarUrl() {
+  try {
+    const url = `${location.pathname}?${parametrosDoDesign()}${location.hash}`;
+    history.replaceState(null, "", url);
+  } catch {
+    // Alguns navegadores bloqueiam isto em ficheiro local; o resto continua
   }
 }
 
@@ -97,6 +155,7 @@ function aplicar() {
   document.getElementById("movimento").checked = escolhas.movimento;
 
   guardar();
+  atualizarUrl();
 }
 
 /* ---------- Montar os botões de opção ---------- */
@@ -164,6 +223,9 @@ function ligarControles() {
 
   const botaoExportar = document.getElementById("exportar-png");
   if (botaoExportar) botaoExportar.addEventListener("click", exportarCartaz);
+
+  const botaoLink = document.getElementById("copiar-link");
+  if (botaoLink) botaoLink.addEventListener("click", copiarLinkDoDesign);
 }
 
 function avisar(texto) {
@@ -194,6 +256,17 @@ async function copiarTokens() {
     avisar("Tokens copiados. É só colar no seu CSS.");
   } catch {
     avisar("O navegador bloqueou a cópia automática desta vez.");
+  }
+}
+
+// Copia o link com o design atual; quem abrir restaura as mesmas escolhas
+async function copiarLinkDoDesign() {
+  atualizarUrl();
+  try {
+    await navigator.clipboard.writeText(location.href);
+    avisar("Link copiado. Quem abrir vê exatamente este design.");
+  } catch {
+    avisar("Não consegui copiar; copie o link da barra de endereços.");
   }
 }
 
@@ -438,6 +511,11 @@ addEventListener("pointerdown", (evento) => onda(evento.clientX, evento.clientY)
 montarOpcoes();
 ligarControles();
 aplicar();
+
+// Chegou por um link partilhado? Avisa, para a pessoa saber de onde veio o design
+if (Object.keys(lerEscolhasDaUrl()).length) {
+  avisar("Design carregado a partir do link partilhado. Mexa à vontade!");
+}
 
 // Quem pediu menos movimento no sistema começa com as partículas paradas
 const prefereCalma = matchMedia("(prefers-reduced-motion: reduce)").matches;
