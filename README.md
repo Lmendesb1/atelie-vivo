@@ -21,6 +21,9 @@
   (`?paleta=2&tipografia=1&cantos=32&respiro=40&movimento=1`); quem abre
   o link vê exatamente o mesmo design, e valores mexidos à mão são
   validados antes de serem aplicados
+- ♿ **Verificador de contraste WCAG** — o painel calcula a razão de contraste
+  do texto, do texto suave e do destaque da paleta atual (fórmula da luminância
+  relativa, sem bibliotecas) e mostra o nível AA/AAA de cada par
 - 💾 **Memória local** — as escolhas ficam guardadas no navegador do visitante
 
 ## Como usar
@@ -61,7 +64,7 @@ Este projeto cresce um pouco todos os dias. Próximos passos planejados:
 
 - [x] Exportar o cartaz como imagem PNG
 - [x] Compartilhar o design por link (escolhas na URL)
-- [ ] Verificador de contraste (acessibilidade) das paletas
+- [x] Verificador de contraste (acessibilidade) das paletas
 - [ ] Galeria de combinações salvas pelo visitante
 - [ ] Modo de apresentação em tela cheia
 - [ ] Publicar no GitHub Pages com domínio próprio

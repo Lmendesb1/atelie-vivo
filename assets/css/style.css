@@ -210,6 +210,38 @@ input[type="range"] { width: 100%; accent-color: var(--destaque); }
 .interruptor { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; font-size: 0.92rem; }
 .interruptor input { width: 18px; height: 18px; accent-color: var(--destaque-2); }
 
+/* Verificador de contraste: o selo muda de cor conforme o nível WCAG */
+.contraste-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  margin: 0 0 10px;
+}
+.contraste-selo {
+  border: 1px solid var(--texto-suave);
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.contraste-selo[data-nivel="bom"] { border-color: var(--destaque-2); color: var(--destaque-2); }
+.contraste-selo[data-nivel="medio"] { border-color: var(--destaque); color: var(--destaque); }
+.contraste-selo[data-nivel="fraco"] { border-color: #ff6b6b; color: #ff6b6b; }
+.contraste-lista {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.contraste-lista li { padding: 2px 0; }
+.contraste-nota { margin: 0; color: var(--texto-suave); font-size: 0.82rem; }
+
 .acoes-finais { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
 .acoes-finais button {
   /* Com quatro ações, cada botão ocupa o espaço que sobra na linha */
