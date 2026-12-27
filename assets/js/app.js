@@ -156,6 +156,73 @@ function aplicar() {
 
   guardar();
   atualizarUrl();
+  atualizarContraste();
+}
+
+/* ---------- Contraste (WCAG) ---------- */
+
+// Converte "#rrggbb" nos três canais de 0 a 255
+function canaisDaCor(hex) {
+  const limpo = hex.replace("#", "");
+  return [0, 2, 4].map((i) => parseInt(limpo.slice(i, i + 2), 16));
+}
+
+// Luminância relativa da fórmula WCAG: primeiro tira a correção gama
+// de cada canal, depois pesa verde mais que vermelho e azul,
+// porque o olho humano é mais sensível ao verde
+function luminancia(hex) {
+  const [r, g, b] = canaisDaCor(hex).map((canal) => {
+    const s = canal / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+// Razão de contraste entre duas cores: 1:1 (iguais) até 21:1 (preto no branco)
+function razaoDeContraste(corA, corB) {
+  const a = luminancia(corA);
+  const b = luminancia(corB);
+  const maior = Math.max(a, b);
+  const menor = Math.min(a, b);
+  return (maior + 0.05) / (menor + 0.05);
+}
+
+// Níveis da WCAG para texto normal: AA pede 4.5:1, AAA pede 7:1;
+// 3:1 só chega para títulos grandes
+function nivelDeContraste(razao) {
+  if (razao >= 7) return "AAA";
+  if (razao >= 4.5) return "AA";
+  if (razao >= 3) return "AA só para texto grande";
+  return "insuficiente";
+}
+
+// Mostra no painel se a paleta atual se lê bem: texto e texto suave
+// sobre a superfície do cartaz, e o destaque sobre o fundo
+function atualizarContraste() {
+  const lista = document.getElementById("contraste-lista");
+  const selo = document.getElementById("contraste-selo");
+  if (!lista || !selo) return; // painel antigo, sem a zona de contraste
+
+  const cores = PALETAS[escolhas.paleta].cores;
+  const pares = [
+    ["Texto principal", cores.texto, cores.superficie],
+    ["Texto suave", cores.textoSuave, cores.superficie],
+    ["Destaque no fundo", cores.destaque, cores.fundo],
+  ];
+
+  lista.innerHTML = "";
+  let piorRazao = Infinity;
+  for (const [rotulo, frente, fundo] of pares) {
+    const razao = razaoDeContraste(frente, fundo);
+    piorRazao = Math.min(piorRazao, razao);
+    const item = document.createElement("li");
+    item.textContent = `${rotulo}: ${razao.toFixed(2).replace(".", ",")}:1 · ${nivelDeContraste(razao)}`;
+    lista.appendChild(item);
+  }
+
+  // O selo resume pelo par mais fraco: é ele que manda na leitura
+  selo.textContent = nivelDeContraste(piorRazao);
+  selo.dataset.nivel = piorRazao >= 4.5 ? "bom" : piorRazao >= 3 ? "medio" : "fraco";
 }
 
 /* ---------- Montar os botões de opção ---------- */
