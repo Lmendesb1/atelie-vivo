@@ -17,6 +17,10 @@
 - 📋 **Copiar tokens de CSS** — o bloco `:root` pronto para colar em outro projeto
 - 🖼️ **Exportar o cartaz em PNG** — imagem de 1200×1500 desenhada em canvas,
   com a paleta, a tipografia e os cantos escolhidos, pronta para partilhar
+- 🔗 **Partilhar o design por link** — as escolhas vivem na URL
+  (`?paleta=2&tipografia=1&cantos=32&respiro=40&movimento=1`); quem abre
+  o link vê exatamente o mesmo design, e valores mexidos à mão são
+  validados antes de serem aplicados
 - 💾 **Memória local** — as escolhas ficam guardadas no navegador do visitante
 
 ## Como usar
@@ -56,7 +60,7 @@ inteiro acompanha. É assim que sistemas de design profissionais funcionam.
 Este projeto cresce um pouco todos os dias. Próximos passos planejados:
 
 - [x] Exportar o cartaz como imagem PNG
-- [ ] Compartilhar o design por link (escolhas na URL)
+- [x] Compartilhar o design por link (escolhas na URL)
 - [ ] Verificador de contraste (acessibilidade) das paletas
 - [ ] Galeria de combinações salvas pelo visitante
 - [ ] Modo de apresentação em tela cheia
