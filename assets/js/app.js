@@ -47,6 +47,8 @@ const TIPOGRAFIAS = [
 
 const PADRAO = { paleta: 0, tipografia: 0, cantos: 24, respiro: 28, movimento: true };
 const CHAVE = "atelie-vivo-escolhas";
+const CHAVE_GALERIA = "atelie-vivo-galeria";
+const MAXIMO_GALERIA = 12;
 
 /* ---------- Estado ---------- */
 
@@ -225,6 +227,138 @@ function atualizarContraste() {
   selo.dataset.nivel = piorRazao >= 4.5 ? "bom" : piorRazao >= 3 ? "medio" : "fraco";
 }
 
+/* ---------- Galeria de combinações guardadas ---------- */
+
+// Duas combinações são a mesma quando todas as escolhas coincidem
+function mesmaCombinacao(a, b) {
+  return a.paleta === b.paleta && a.tipografia === b.tipografia &&
+    a.cantos === b.cantos && a.respiro === b.respiro && a.movimento === b.movimento;
+}
+
+// Limpa a galeria vinda do navegador: descarta o que não for uma
+// combinação válida, tira repetidas e respeita o limite máximo
+function galeriaValida(bruta) {
+  if (!Array.isArray(bruta)) return [];
+  const limpa = [];
+  for (const item of bruta) {
+    if (!item || typeof item !== "object") continue;
+    const combinacao = escolhasValidas(item);
+    if (!limpa.some((guardada) => mesmaCombinacao(guardada, combinacao))) {
+      limpa.push(combinacao);
+    }
+    if (limpa.length >= MAXIMO_GALERIA) break;
+  }
+  return limpa;
+}
+
+// Acrescenta uma combinação no início da lista (a mais recente primeiro).
+// Devolve null quando ela já lá está, para a interface poder avisar.
+function adicionarCombinacao(galeria, combinacao) {
+  const nova = escolhasValidas(combinacao);
+  if (galeria.some((guardada) => mesmaCombinacao(guardada, nova))) return null;
+  return [nova, ...galeria].slice(0, MAXIMO_GALERIA);
+}
+
+function carregarGaleria() {
+  try {
+    return galeriaValida(JSON.parse(localStorage.getItem(CHAVE_GALERIA)));
+  } catch {
+    return [];
+  }
+}
+
+let galeria = carregarGaleria();
+
+function guardarGaleria() {
+  try { localStorage.setItem(CHAVE_GALERIA, JSON.stringify(galeria)); } catch { /* sem espaço: a galeria vive só nesta visita */ }
+}
+
+// Nome legível da combinação, para a pessoa reconhecer o que guardou
+function nomeDaCombinacao(combinacao) {
+  return `${PALETAS[combinacao.paleta].nome} · ${TIPOGRAFIAS[combinacao.tipografia].nome}`;
+}
+
+function guardarCombinacaoAtual() {
+  const atualizada = adicionarCombinacao(galeria, escolhas);
+  if (!atualizada) {
+    avisar("Essa combinação já está na sua galeria.");
+    return;
+  }
+  galeria = atualizada;
+  guardarGaleria();
+  desenharGaleria();
+  avisar("Combinação guardada na galeria.");
+}
+
+function aplicarCombinacao(indice) {
+  if (!galeria[indice]) return;
+  escolhas = escolhasValidas(galeria[indice]);
+  aplicar();
+  if (escolhas.movimento) iniciarParticulas(); else pararParticulas();
+  avisar(`Combinação aplicada: ${nomeDaCombinacao(escolhas)}.`);
+}
+
+function apagarCombinacao(indice) {
+  if (!galeria[indice]) return;
+  const nome = nomeDaCombinacao(galeria[indice]);
+  galeria = galeria.filter((_, i) => i !== indice);
+  guardarGaleria();
+  desenharGaleria();
+  avisar(`Combinação apagada: ${nome}.`);
+}
+
+// Desenha os cartões da galeria: amostras de cor, nome e ações.
+// Tudo com textContent e elementos criados à mão, sem HTML injetado.
+function desenharGaleria() {
+  const lista = document.getElementById("galeria-lista");
+  const vazia = document.getElementById("galeria-vazia");
+  if (!lista) return; // painel antigo, sem a zona da galeria
+  if (vazia) vazia.hidden = galeria.length > 0;
+
+  lista.innerHTML = "";
+  galeria.forEach((combinacao, indice) => {
+    const cores = PALETAS[combinacao.paleta].cores;
+    const cartao = document.createElement("li");
+    cartao.className = "galeria-cartao";
+    cartao.style.background = cores.superficie;
+    cartao.style.color = cores.texto;
+    cartao.style.borderRadius = combinacao.cantos + "px";
+
+    const amostras = document.createElement("span");
+    amostras.className = "amostra";
+    amostras.setAttribute("aria-hidden", "true");
+    for (const cor of [cores.destaque, cores.destaque2, cores.texto]) {
+      const bolinha = document.createElement("i");
+      bolinha.style.background = cor;
+      amostras.appendChild(bolinha);
+    }
+
+    const nome = document.createElement("strong");
+    nome.textContent = nomeDaCombinacao(combinacao);
+
+    const detalhe = document.createElement("span");
+    detalhe.className = "galeria-detalhe";
+    detalhe.textContent = `cantos ${combinacao.cantos}px · respiro ${combinacao.respiro}px`;
+
+    const acoes = document.createElement("span");
+    acoes.className = "galeria-acoes";
+    const aplicarBotao = document.createElement("button");
+    aplicarBotao.type = "button";
+    aplicarBotao.textContent = "Aplicar";
+    aplicarBotao.addEventListener("click", () => aplicarCombinacao(indice));
+    const apagarBotao = document.createElement("button");
+    apagarBotao.type = "button";
+    apagarBotao.className = "secundario";
+    apagarBotao.textContent = "Apagar";
+    apagarBotao.setAttribute("aria-label", `Apagar combinação ${nomeDaCombinacao(combinacao)}`);
+    apagarBotao.addEventListener("click", () => apagarCombinacao(indice));
+    acoes.append(aplicarBotao, apagarBotao);
+
+    cartao.append(amostras, nome, detalhe, acoes);
+    lista.appendChild(cartao);
+  });
+}
+
 /* ---------- Montar os botões de opção ---------- */
 
 function montarOpcoes() {
@@ -293,6 +427,9 @@ function ligarControles() {
 
   const botaoLink = document.getElementById("copiar-link");
   if (botaoLink) botaoLink.addEventListener("click", copiarLinkDoDesign);
+
+  const botaoGuardar = document.getElementById("guardar-combinacao");
+  if (botaoGuardar) botaoGuardar.addEventListener("click", guardarCombinacaoAtual);
 }
 
 function avisar(texto) {
@@ -578,6 +715,7 @@ addEventListener("pointerdown", (evento) => onda(evento.clientX, evento.clientY)
 montarOpcoes();
 ligarControles();
 aplicar();
+desenharGaleria();
 
 // Chegou por um link partilhado? Avisa, para a pessoa saber de onde veio o design
 if (Object.keys(lerEscolhasDaUrl()).length) {
