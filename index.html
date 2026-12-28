@@ -31,8 +31,9 @@
         Um playground onde o design acontece na sua frente: escolha uma paleta,
         troque a tipografia, arredonde os cantos e veja o cartaz mudar em tempo real.
         Depois, copie os tokens de CSS para o seu próprio projeto,
-        exporte o cartaz como imagem PNG ou partilhe o link —
-        quem abrir vê exatamente o mesmo design que você criou.
+        exporte o cartaz como imagem PNG, partilhe o link —
+        quem abrir vê exatamente o mesmo design que você criou —
+        ou guarde as combinações favoritas na galeria para voltar a elas.
       </p>
       <p class="dica">Dica: passe o mouse pelo fundo e clique para soltar uma onda de partículas.</p>
     </section>
@@ -88,6 +89,17 @@
         </p>
         <ul class="contraste-lista" id="contraste-lista"></ul>
         <p class="contraste-nota">AA (4,5:1) é o mínimo para texto normal; AAA (7:1) é o ideal.</p>
+      </div>
+
+      <div class="grupo galeria">
+        <p class="galeria-cabecalho">
+          <span>Galeria de combinações</span>
+          <button type="button" id="guardar-combinacao">Guardar atual</button>
+        </p>
+        <p class="galeria-vazia" id="galeria-vazia">
+          Ainda não guardou nenhuma. Monte um design de que goste e toque em “Guardar atual”.
+        </p>
+        <ul class="galeria-lista" id="galeria-lista"></ul>
       </div>
 
       <div class="grupo acoes-finais">

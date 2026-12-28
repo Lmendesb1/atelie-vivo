@@ -242,6 +242,62 @@ input[type="range"] { width: 100%; accent-color: var(--destaque); }
 .contraste-lista li { padding: 2px 0; }
 .contraste-nota { margin: 0; color: var(--texto-suave); font-size: 0.82rem; }
 
+/* Galeria: cada cartão veste as cores e os cantos da combinação guardada */
+.galeria-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  margin: 0 0 10px;
+}
+.galeria-cabecalho button {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+  border: 1px solid var(--destaque);
+  background: transparent;
+  color: var(--destaque);
+  white-space: nowrap;
+}
+.galeria-cabecalho button:hover { background: color-mix(in srgb, var(--destaque) 16%, transparent); }
+.galeria-vazia { margin: 0; color: var(--texto-suave); font-size: 0.88rem; }
+.galeria-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.galeria-cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  transition: border-radius 0.25s ease;
+}
+.galeria-detalhe { font-size: 0.82rem; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.galeria-acoes { display: flex; gap: 8px; margin-top: 4px; }
+.galeria-acoes button {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  background: transparent;
+  color: inherit;
+}
+.galeria-acoes button:hover { border-color: currentColor; }
+.galeria-acoes button.secundario { font-weight: 400; opacity: 0.8; }
+
 .acoes-finais { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
 .acoes-finais button {
   /* Com quatro ações, cada botão ocupa o espaço que sobra na linha */
