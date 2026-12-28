@@ -24,6 +24,9 @@
 - ♿ **Verificador de contraste WCAG** — o painel calcula a razão de contraste
   do texto, do texto suave e do destaque da paleta atual (fórmula da luminância
   relativa, sem bibliotecas) e mostra o nível AA/AAA de cada par
+- 🖼️ **Galeria de combinações** — guarde até 12 designs favoritos no navegador,
+  cada cartão com as cores e os cantos da combinação, e aplique ou apague
+  com um clique; combinações repetidas não entram duas vezes
 - 💾 **Memória local** — as escolhas ficam guardadas no navegador do visitante
 
 ## Como usar
@@ -65,7 +68,7 @@ Este projeto cresce um pouco todos os dias. Próximos passos planejados:
 - [x] Exportar o cartaz como imagem PNG
 - [x] Compartilhar o design por link (escolhas na URL)
 - [x] Verificador de contraste (acessibilidade) das paletas
-- [ ] Galeria de combinações salvas pelo visitante
+- [x] Galeria de combinações salvas pelo visitante
 - [ ] Modo de apresentação em tela cheia
 - [ ] Publicar no GitHub Pages com domínio próprio
 - [ ] Testes automatizados das funções principais
