@@ -35,6 +35,18 @@ const PALETAS = [
     nome: "Papel e tinta",
     cores: { fundo: "#f4f4f2", superficie: "#ffffff", texto: "#16161a", textoSuave: "#5c5c66", destaque: "#16161a", destaque2: "#c81d25" },
   },
+  {
+    nome: "Oceano profundo",
+    cores: { fundo: "#06202b", superficie: "#0b3040", texto: "#eaf7fb", textoSuave: "#a9cdd8", destaque: "#ffcf70", destaque2: "#39d0c4" },
+  },
+  {
+    nome: "Terracota quente",
+    cores: { fundo: "#f7e8dd", superficie: "#fff7f0", texto: "#3a2115", textoSuave: "#7c5a44", destaque: "#b5441c", destaque2: "#2f6f5e" },
+  },
+  {
+    nome: "Lavanda calma",
+    cores: { fundo: "#efeaf8", superficie: "#fbf9ff", texto: "#2c2145", textoSuave: "#665a86", destaque: "#6d28d9", destaque2: "#0f766e" },
+  },
 ];
 
 // Só fontes do sistema: o projeto funciona offline e sem custos
@@ -43,6 +55,8 @@ const TIPOGRAFIAS = [
   { nome: "Editorial", titulo: 'Georgia, "Times New Roman", serif', peso: 700, espaco: "0" },
   { nome: "Terminal", titulo: '"Cascadia Code", Consolas, monospace', peso: 700, espaco: "-0.04em" },
   { nome: "Suave", titulo: '"Trebuchet MS", Verdana, sans-serif', peso: 700, espaco: "0.01em" },
+  { nome: "Impacto", titulo: '"Arial Black", Arial, sans-serif', peso: 900, espaco: "-0.01em" },
+  { nome: "Estreita", titulo: '"Arial Narrow", "Liberation Sans Narrow", sans-serif', peso: 700, espaco: "0.02em" },
 ];
 
 const PADRAO = { paleta: 0, tipografia: 0, cantos: 24, respiro: 28, movimento: true };
