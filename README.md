@@ -9,8 +9,9 @@
 
 ## O que dá para fazer aqui
 
-- 🎨 **5 paletas de cores** completas, incluindo temas claros e escuros
-- 🔤 **4 estilos de tipografia** usando só fontes do sistema (funciona offline)
+- 🎨 **8 paletas de cores** completas, incluindo temas claros e escuros
+  (as mais recentes: Oceano profundo, Terracota quente e Lavanda calma)
+- 🔤 **6 estilos de tipografia** usando só fontes do sistema (funciona offline)
 - 📐 **Sliders de forma e ritmo** — cantos arredondados e espaçamento ao vivo
 - ✨ **Fundo de partículas** em canvas que reage ao mouse, ao toque e a cliques
 - 🎲 **Botão "Surpreenda-me"** que gera uma combinação nova de design
@@ -28,6 +29,8 @@
   cada cartão com as cores e os cantos da combinação, e aplique ou apague
   com um clique; combinações repetidas não entram duas vezes
 - 💾 **Memória local** — as escolhas ficam guardadas no navegador do visitante
+- 🧪 **Testes automatizados** das funções puras (validação, contraste WCAG,
+  galeria e quebra de linhas), sem bibliotecas: `node --test tests/testes.js`
 
 ## Como usar
 
@@ -54,6 +57,8 @@ atelie-vivo/
 ├── assets/
 │   ├── css/style.css   → o visual inteiro nasce de variáveis de CSS
 │   └── js/app.js       → controles, estado e partículas do fundo
+├── tests/
+│   └── testes.js       → testes das funções puras (node --test)
 └── README.md
 ```
 
@@ -69,9 +74,9 @@ Este projeto cresce um pouco todos os dias. Próximos passos planejados:
 - [x] Compartilhar o design por link (escolhas na URL)
 - [x] Verificador de contraste (acessibilidade) das paletas
 - [x] Galeria de combinações salvas pelo visitante
+- [x] Novas paletas e tipografias, com testes das funções puras
 - [ ] Modo de apresentação em tela cheia
 - [ ] Publicar no GitHub Pages com domínio próprio
-- [ ] Testes automatizados das funções principais
 
 ## Sobre o autor
 
