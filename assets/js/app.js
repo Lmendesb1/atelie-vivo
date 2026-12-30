@@ -417,16 +417,7 @@ function ligarControles() {
     if (escolhas.movimento) iniciarParticulas(); else pararParticulas();
   });
 
-  // Combinação aleatória, para quem quer ser surpreendido
-  document.getElementById("botao-surpresa").addEventListener("click", () => {
-    escolhas.paleta = Math.floor(Math.random() * PALETAS.length);
-    escolhas.tipografia = Math.floor(Math.random() * TIPOGRAFIAS.length);
-    escolhas.cantos = Math.floor(Math.random() * 25) * 2;
-    escolhas.respiro = 12 + Math.floor(Math.random() * 23) * 2;
-    aplicar();
-    avisar("Nova combinação gerada. Gostou?");
-    onda(innerWidth / 2, innerHeight / 2);
-  });
+  document.getElementById("botao-surpresa").addEventListener("click", gerarSurpresa);
 
   document.getElementById("repor").addEventListener("click", () => {
     escolhas = { ...PADRAO };
@@ -444,6 +435,24 @@ function ligarControles() {
 
   const botaoGuardar = document.getElementById("guardar-combinacao");
   if (botaoGuardar) botaoGuardar.addEventListener("click", guardarCombinacaoAtual);
+
+  const botaoApresentar = document.getElementById("apresentar");
+  if (botaoApresentar) botaoApresentar.addEventListener("click", alternarApresentacao);
+
+  const botaoSair = document.getElementById("sair-apresentacao");
+  if (botaoSair) botaoSair.addEventListener("click", sairDaApresentacao);
+}
+
+// Combinação aleatória, para quem quer ser surpreendido.
+// Fica numa função própria porque o botão e o atalho S fazem o mesmo.
+function gerarSurpresa() {
+  escolhas.paleta = Math.floor(Math.random() * PALETAS.length);
+  escolhas.tipografia = Math.floor(Math.random() * TIPOGRAFIAS.length);
+  escolhas.cantos = Math.floor(Math.random() * 25) * 2;
+  escolhas.respiro = 12 + Math.floor(Math.random() * 23) * 2;
+  aplicar();
+  avisar("Nova combinação gerada. Gostou?");
+  onda(innerWidth / 2, innerHeight / 2);
 }
 
 function avisar(texto) {
@@ -487,6 +496,137 @@ async function copiarLinkDoDesign() {
     avisar("Não consegui copiar; copie o link da barra de endereços.");
   }
 }
+
+/* ---------- Modo apresentação e atalhos de teclado ---------- */
+
+// Índice seguinte (ou anterior) numa lista, dando a volta nas pontas:
+// depois da última paleta vem a primeira, e vice-versa
+function proximoIndice(atual, total, direcao = 1) {
+  return (atual + direcao + total) % total;
+}
+
+// Traduz uma tecla na ação correspondente, ou null se não for atalho.
+// Com Ctrl, Cmd ou Alt a tecla é do navegador/sistema, nunca nossa.
+function acaoDoAtalho(tecla, modificadores = {}) {
+  if (modificadores.ctrl || modificadores.meta || modificadores.alt) return null;
+  const shift = Boolean(modificadores.shift);
+  switch (tecla) {
+    case "ArrowRight": return "paleta-seguinte";
+    case "ArrowLeft": return "paleta-anterior";
+    case "ArrowDown": return "tipografia-seguinte";
+    case "ArrowUp": return "tipografia-anterior";
+    case "Escape": return "sair-apresentacao";
+  }
+  switch (String(tecla).toLowerCase()) {
+    case "f": return "apresentacao";
+    case "p": return shift ? "paleta-anterior" : "paleta-seguinte";
+    case "t": return shift ? "tipografia-anterior" : "tipografia-seguinte";
+    case "s": return "surpresa";
+    case "g": return "guardar";
+    case "c": return "copiar-css";
+    case "l": return "copiar-link";
+    case "e": return "exportar";
+    case "m": return "movimento";
+    default: return null;
+  }
+}
+
+let apresentando = false;
+let telaCheiaAtiva = false;
+
+// Liga/desliga o modo apresentação: o CSS esconde tudo menos o cartaz
+// (e o botão de sair), para mostrar o design a alguém sem distrações
+function atualizarModoApresentacao(ativo) {
+  apresentando = ativo;
+  if (document.body) document.body.classList.toggle("modo-apresentacao", ativo);
+  const botao = document.getElementById("apresentar");
+  if (botao) botao.setAttribute("aria-pressed", String(ativo));
+}
+
+async function alternarApresentacao() {
+  if (apresentando) {
+    sairDaApresentacao();
+    return;
+  }
+  atualizarModoApresentacao(true);
+  try {
+    // Tela cheia a sério quando o navegador deixa; se não deixar
+    // (por exemplo dentro de um iframe), o modo apresentação fica na mesma
+    if (document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch { /* sem tela cheia: o cartaz continua sozinho no ecrã */ }
+  avisar("Modo apresentação: P troca a paleta, T a tipografia, Esc sai.");
+}
+
+async function sairDaApresentacao() {
+  if (!apresentando) return;
+  atualizarModoApresentacao(false);
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+  } catch { /* já saiu da tela cheia por outra via */ }
+}
+
+// Se a pessoa sair da tela cheia com Esc, o modo apresentação sai também
+if (typeof document.addEventListener === "function") {
+  document.addEventListener("fullscreenchange", () => {
+    if (document.fullscreenElement) {
+      telaCheiaAtiva = true;
+    } else if (telaCheiaAtiva) {
+      telaCheiaAtiva = false;
+      atualizarModoApresentacao(false);
+    }
+  });
+}
+
+// Executa a ação de um atalho; cada ação reutiliza o que os botões já fazem
+function executarAcao(acao) {
+  switch (acao) {
+    case "apresentacao": alternarApresentacao(); break;
+    case "sair-apresentacao": sairDaApresentacao(); break;
+    case "paleta-seguinte":
+    case "paleta-anterior":
+      escolhas.paleta = proximoIndice(escolhas.paleta, PALETAS.length,
+        acao === "paleta-seguinte" ? 1 : -1);
+      aplicar();
+      avisar(`Paleta: ${PALETAS[escolhas.paleta].nome}.`);
+      break;
+    case "tipografia-seguinte":
+    case "tipografia-anterior":
+      escolhas.tipografia = proximoIndice(escolhas.tipografia, TIPOGRAFIAS.length,
+        acao === "tipografia-seguinte" ? 1 : -1);
+      aplicar();
+      avisar(`Tipografia: ${TIPOGRAFIAS[escolhas.tipografia].nome}.`);
+      break;
+    case "surpresa": gerarSurpresa(); break;
+    case "guardar": guardarCombinacaoAtual(); break;
+    case "copiar-css": copiarTokens(); break;
+    case "copiar-link": copiarLinkDoDesign(); break;
+    case "exportar": exportarCartaz(); break;
+    case "movimento":
+      escolhas.movimento = !escolhas.movimento;
+      aplicar();
+      if (escolhas.movimento) iniciarParticulas(); else pararParticulas();
+      avisar(escolhas.movimento ? "Partículas ligadas." : "Partículas desligadas.");
+      break;
+  }
+}
+
+addEventListener("keydown", (evento) => {
+  // Quem está a escrever ou a mexer num controle não quer atalhos por cima
+  const alvo = evento.target;
+  if (alvo && (alvo.isContentEditable ||
+      ["INPUT", "TEXTAREA", "SELECT"].includes(alvo.tagName))) return;
+
+  const acao = acaoDoAtalho(evento.key, {
+    ctrl: evento.ctrlKey, meta: evento.metaKey,
+    alt: evento.altKey, shift: evento.shiftKey,
+  });
+  if (!acao) return;
+  if (acao === "sair-apresentacao" && !apresentando) return;
+  evento.preventDefault();
+  executarAcao(acao);
+});
 
 /* ---------- Exportar o cartaz como PNG ---------- */
 
