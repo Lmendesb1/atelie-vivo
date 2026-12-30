@@ -28,9 +28,17 @@
 - 🖼️ **Galeria de combinações** — guarde até 12 designs favoritos no navegador,
   cada cartão com as cores e os cantos da combinação, e aplique ou apague
   com um clique; combinações repetidas não entram duas vezes
+- 🖥️ **Modo apresentação em tela cheia** — o cartaz fica sozinho e grande no
+  ecrã, para mostrar o design a alguém sem distrações; se o navegador não
+  deixar entrar em tela cheia, o modo funciona na mesma
+- ⌨️ **Atalhos de teclado** — `F` apresenta, `P`/`T` trocam paleta e tipografia
+  (com `Shift` para trás, ou as setas), `S` surpresa, `G` guardar,
+  `M` partículas, `C` copiar CSS, `L` copiar link, `E` exportar PNG;
+  atalhos com Ctrl/Cmd/Alt continuam a ser do navegador
 - 💾 **Memória local** — as escolhas ficam guardadas no navegador do visitante
 - 🧪 **Testes automatizados** das funções puras (validação, contraste WCAG,
-  galeria e quebra de linhas), sem bibliotecas: `node --test tests/testes.js`
+  galeria, quebra de linhas e atalhos), sem bibliotecas:
+  `node --test tests/testes.js`
 
 ## Como usar
 
@@ -75,7 +83,9 @@ Este projeto cresce um pouco todos os dias. Próximos passos planejados:
 - [x] Verificador de contraste (acessibilidade) das paletas
 - [x] Galeria de combinações salvas pelo visitante
 - [x] Novas paletas e tipografias, com testes das funções puras
-- [ ] Modo de apresentação em tela cheia
+- [x] Modo de apresentação em tela cheia, com atalhos de teclado
+- [ ] Acessibilidade: navegação por teclado, foco e leitores de ecrã
+- [ ] Performance: partículas adaptativas e pausa fora do ecrã
 - [ ] Publicar no GitHub Pages com domínio próprio
 
 ## Sobre o autor

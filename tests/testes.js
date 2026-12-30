@@ -66,7 +66,8 @@ function carregarApp() {
   // A última linha devolve as funções puras para os testes as usarem
   const devolver = "\n;({ PALETAS, TIPOGRAFIAS, MAXIMO_GALERIA, numeroEntre," +
     " escolhasValidas, razaoDeContraste, nivelDeContraste, mesmaCombinacao," +
-    " galeriaValida, adicionarCombinacao, nomeDaCombinacao, quebrarLinhas });";
+    " galeriaValida, adicionarCombinacao, nomeDaCombinacao, quebrarLinhas," +
+    " proximoIndice, acaoDoAtalho });";
   return vm.runInContext(codigo + devolver, contexto);
 }
 
@@ -182,4 +183,34 @@ test("quebrarLinhas parte o texto sem perder palavras", () => {
   const contexto = { measureText: (texto) => ({ width: texto.length * 10 }) };
   const linhas = app.quebrarLinhas(contexto, "Design que respira bem", 110);
   assert.deepEqual([...linhas], ["Design que", "respira bem"]);
+});
+
+/* ---------- Modo apresentação e atalhos ---------- */
+
+test("proximoIndice dá a volta nas pontas da lista", () => {
+  assert.equal(app.proximoIndice(0, 8, 1), 1);
+  assert.equal(app.proximoIndice(7, 8, 1), 0); // depois da última, a primeira
+  assert.equal(app.proximoIndice(0, 8, -1), 7); // e ao contrário também
+});
+
+test("acaoDoAtalho traduz as teclas documentadas", () => {
+  assert.equal(app.acaoDoAtalho("f"), "apresentacao");
+  assert.equal(app.acaoDoAtalho("p"), "paleta-seguinte");
+  assert.equal(app.acaoDoAtalho("P", { shift: true }), "paleta-anterior");
+  assert.equal(app.acaoDoAtalho("t"), "tipografia-seguinte");
+  assert.equal(app.acaoDoAtalho("ArrowRight"), "paleta-seguinte");
+  assert.equal(app.acaoDoAtalho("ArrowUp"), "tipografia-anterior");
+  assert.equal(app.acaoDoAtalho("Escape"), "sair-apresentacao");
+  assert.equal(app.acaoDoAtalho("s"), "surpresa");
+  assert.equal(app.acaoDoAtalho("g"), "guardar");
+  assert.equal(app.acaoDoAtalho("e"), "exportar");
+});
+
+test("acaoDoAtalho ignora teclas com Ctrl/Cmd/Alt e teclas sem atalho", () => {
+  // Ctrl+C é copiar do navegador, não o nosso atalho de copiar tokens
+  assert.equal(app.acaoDoAtalho("c", { ctrl: true }), null);
+  assert.equal(app.acaoDoAtalho("f", { meta: true }), null);
+  assert.equal(app.acaoDoAtalho("p", { alt: true }), null);
+  assert.equal(app.acaoDoAtalho("x"), null);
+  assert.equal(app.acaoDoAtalho("1"), null);
 });
