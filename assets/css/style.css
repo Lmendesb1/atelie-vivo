@@ -298,6 +298,51 @@ input[type="range"] { width: 100%; accent-color: var(--destaque); }
 .galeria-acoes button:hover { border-color: currentColor; }
 .galeria-acoes button.secundario { font-weight: 400; opacity: 0.8; }
 
+/* Apresentação e atalhos: as teclas vestidas como teclas a sério */
+.apresentacao-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  margin: 0 0 10px;
+}
+.apresentacao-cabecalho button {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+  border: 1px solid var(--destaque);
+  background: transparent;
+  color: var(--destaque);
+  white-space: nowrap;
+}
+.apresentacao-cabecalho button:hover { background: color-mix(in srgb, var(--destaque) 16%, transparent); }
+.atalhos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--texto-suave);
+  font-size: 0.88rem;
+  display: grid;
+  gap: 5px;
+}
+kbd {
+  font-family: inherit;
+  font-size: 0.82em;
+  font-weight: 700;
+  color: var(--texto);
+  background: color-mix(in srgb, var(--texto) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--texto) 30%, transparent);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  padding: 1px 7px;
+  margin-right: 2px;
+}
+
 .acoes-finais { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
 .acoes-finais button {
   /* Com quatro ações, cada botão ocupa o espaço que sobra na linha */
@@ -327,6 +372,44 @@ input[type="range"] { width: 100%; accent-color: var(--destaque); }
   color: var(--texto-suave);
   font-size: 0.92rem;
 }
+
+/* Modo apresentação: só o cartaz no ecrã, grande e centrado.
+   Funciona com tela cheia a sério ou sem ela (o JavaScript decide). */
+body.modo-apresentacao .topo,
+body.modo-apresentacao .intro,
+body.modo-apresentacao .painel,
+body.modo-apresentacao .rodape { display: none; }
+body.modo-apresentacao .palco {
+  grid-template-columns: 1fr;
+  place-items: center;
+  min-height: 100vh;
+  padding: clamp(16px, 4vw, 48px);
+}
+body.modo-apresentacao .cartaz { width: min(1100px, 94vw); }
+body.modo-apresentacao .cartaz-titulo { font-size: clamp(3rem, 9vw, 6rem); }
+body.modo-apresentacao .cartaz-texto { font-size: 1.25rem; }
+:fullscreen { background: var(--fundo); }
+
+.sair-apresentacao {
+  display: none;
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 9px 18px;
+  cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--texto) 35%, transparent);
+  background: color-mix(in srgb, var(--superficie) 85%, transparent);
+  color: var(--texto);
+  opacity: 0.35;
+  transition: opacity 0.2s ease;
+}
+.sair-apresentacao:hover, .sair-apresentacao:focus-visible { opacity: 1; }
+body.modo-apresentacao .sair-apresentacao { display: block; }
 
 /* Foco visível para quem navega pelo teclado */
 :focus-visible { outline: 3px solid var(--destaque-2); outline-offset: 3px; }

@@ -34,8 +34,10 @@
         exporte o cartaz como imagem PNG, partilhe o link —
         quem abrir vê exatamente o mesmo design que você criou —
         ou guarde as combinações favoritas na galeria para voltar a elas.
+        Para mostrar a alguém, abra o modo apresentação: o cartaz fica
+        sozinho em tela cheia e troca de paleta e tipografia pelo teclado.
       </p>
-      <p class="dica">Dica: passe o mouse pelo fundo e clique para soltar uma onda de partículas.</p>
+      <p class="dica">Dica: passe o mouse pelo fundo e clique para soltar uma onda de partículas — ou prima <kbd>F</kbd> para apresentar em tela cheia.</p>
     </section>
 
     <!-- Cartaz vivo: tudo aqui obedece às variáveis de CSS -->
@@ -102,6 +104,21 @@
         <ul class="galeria-lista" id="galeria-lista"></ul>
       </div>
 
+      <div class="grupo apresentacao">
+        <p class="apresentacao-cabecalho">
+          <span>Modo apresentação</span>
+          <button type="button" id="apresentar" aria-pressed="false">Apresentar em tela cheia</button>
+        </p>
+        <ul class="atalhos">
+          <li><kbd>F</kbd> apresentar / sair</li>
+          <li><kbd>P</kbd> paleta seguinte (<kbd>Shift</kbd>+<kbd>P</kbd> anterior)</li>
+          <li><kbd>T</kbd> tipografia seguinte (<kbd>Shift</kbd>+<kbd>T</kbd> anterior)</li>
+          <li><kbd>←</kbd><kbd>→</kbd> paletas · <kbd>↑</kbd><kbd>↓</kbd> tipografias</li>
+          <li><kbd>S</kbd> surpresa · <kbd>G</kbd> guardar · <kbd>M</kbd> partículas</li>
+          <li><kbd>C</kbd> copiar CSS · <kbd>L</kbd> copiar link · <kbd>E</kbd> exportar PNG</li>
+        </ul>
+      </div>
+
       <div class="grupo acoes-finais">
         <button type="button" id="copiar-css">Copiar tokens de CSS</button>
         <button type="button" id="copiar-link">Copiar link do design</button>
@@ -111,6 +128,9 @@
       <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
     </section>
   </main>
+
+  <!-- Só aparece no modo apresentação, para sair sem depender do Esc -->
+  <button type="button" id="sair-apresentacao" class="sair-apresentacao">Sair da apresentação (Esc)</button>
 
   <footer class="rodape">
     <p>Feito por <strong>Lucas Mendes</strong> com HTML, CSS e JavaScript puro — sem frameworks, sem APIs, sem custo.</p>
