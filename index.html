@@ -15,18 +15,22 @@
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+  <!-- Quem navega pelo teclado salta direto para os controles,
+       sem passar por tudo o que vem antes a cada visita -->
+  <a class="saltar" href="#painel">Saltar para os controles do design</a>
+
   <!-- Fundo generativo: as partículas reagem ao mouse e ao toque -->
   <canvas id="fundo" aria-hidden="true"></canvas>
 
   <header class="topo">
     <p class="marca">Lucas Mendes <span>· webdesigner</span></p>
-    <a class="link-github" href="https://github.com/Lmendesb1/atelie-vivo" target="_blank" rel="noopener">Ver o código no GitHub</a>
+    <a class="link-github" href="https://github.com/Lmendesb1/atelie-vivo" target="_blank" rel="noopener">Ver o código no GitHub<span class="so-para-leitor"> (abre em nova aba)</span></a>
   </header>
 
   <main class="palco">
-    <section class="intro">
+    <section class="intro" aria-labelledby="titulo-pagina">
       <p class="etiqueta">Projeto interativo de portfólio</p>
-      <h1>Ateliê Vivo</h1>
+      <h1 id="titulo-pagina">Ateliê Vivo</h1>
       <p class="resumo">
         Um playground onde o design acontece na sua frente: escolha uma paleta,
         troque a tipografia, arredonde os cantos e veja o cartaz mudar em tempo real.
@@ -36,6 +40,8 @@
         ou guarde as combinações favoritas na galeria para voltar a elas.
         Para mostrar a alguém, abra o modo apresentação: o cartaz fica
         sozinho em tela cheia e troca de paleta e tipografia pelo teclado.
+        E tudo funciona só com teclado e leitor de ecrã: cada mudança
+        de design é anunciada em palavras.
       </p>
       <p class="dica">Dica: passe o mouse pelo fundo e clique para soltar uma onda de partículas — ou prima <kbd>F</kbd> para apresentar em tela cheia.</p>
     </section>
@@ -48,14 +54,16 @@
         Cores, ritmo e forma trabalhando juntos. Este cartaz é só HTML e CSS —
         quem manda nele são as suas escolhas aqui do lado.
       </p>
+      <!-- O JavaScript mantém aqui a descrição falada do design atual -->
+      <p class="so-para-leitor" id="descricao-design"></p>
       <div class="cartaz-acoes">
         <button type="button" class="botao-principal" id="botao-surpresa">Surpreenda-me</button>
         <span class="cartaz-selo" aria-hidden="true">✦</span>
       </div>
     </section>
 
-    <section class="painel" aria-label="Controles do design">
-      <h2 class="painel-titulo">Mexa aqui</h2>
+    <section class="painel" id="painel" tabindex="-1" aria-labelledby="painel-titulo">
+      <h2 class="painel-titulo" id="painel-titulo">Mexa aqui</h2>
 
       <fieldset class="grupo">
         <legend>Paleta de cores</legend>
@@ -68,13 +76,15 @@
       </fieldset>
 
       <div class="grupo">
-        <label for="cantos">Cantos arredondados <output id="cantos-valor">24px</output></label>
-        <input type="range" id="cantos" min="0" max="48" value="24" step="2">
+        <label for="cantos">Cantos arredondados <output id="cantos-valor" for="cantos">24px</output></label>
+        <input type="range" id="cantos" min="0" max="48" value="24" step="2" aria-describedby="cantos-ajuda">
+        <p class="so-para-leitor" id="cantos-ajuda">Use as setas do teclado para ajustar de 2 em 2 píxeis, entre 0 e 48.</p>
       </div>
 
       <div class="grupo">
-        <label for="respiro">Respiro (espaçamento) <output id="respiro-valor">28px</output></label>
-        <input type="range" id="respiro" min="12" max="56" value="28" step="2">
+        <label for="respiro">Respiro (espaçamento) <output id="respiro-valor" for="respiro">28px</output></label>
+        <input type="range" id="respiro" min="12" max="56" value="28" step="2" aria-describedby="respiro-ajuda">
+        <p class="so-para-leitor" id="respiro-ajuda">Use as setas do teclado para ajustar de 2 em 2 píxeis, entre 12 e 56.</p>
       </div>
 
       <div class="grupo linha">
@@ -89,7 +99,7 @@
           <span>Contraste da paleta (WCAG)</span>
           <span class="contraste-selo" id="contraste-selo">—</span>
         </p>
-        <ul class="contraste-lista" id="contraste-lista"></ul>
+        <ul class="contraste-lista" id="contraste-lista" aria-label="Razões de contraste da paleta atual"></ul>
         <p class="contraste-nota">AA (4,5:1) é o mínimo para texto normal; AAA (7:1) é o ideal.</p>
       </div>
 
@@ -101,15 +111,15 @@
         <p class="galeria-vazia" id="galeria-vazia">
           Ainda não guardou nenhuma. Monte um design de que goste e toque em “Guardar atual”.
         </p>
-        <ul class="galeria-lista" id="galeria-lista"></ul>
+        <ul class="galeria-lista" id="galeria-lista" aria-label="Combinações guardadas"></ul>
       </div>
 
       <div class="grupo apresentacao">
         <p class="apresentacao-cabecalho">
           <span>Modo apresentação</span>
-          <button type="button" id="apresentar" aria-pressed="false">Apresentar em tela cheia</button>
+          <button type="button" id="apresentar" aria-pressed="false" aria-describedby="lista-atalhos">Apresentar em tela cheia</button>
         </p>
-        <ul class="atalhos">
+        <ul class="atalhos" id="lista-atalhos" aria-label="Atalhos de teclado">
           <li><kbd>F</kbd> apresentar / sair</li>
           <li><kbd>P</kbd> paleta seguinte (<kbd>Shift</kbd>+<kbd>P</kbd> anterior)</li>
           <li><kbd>T</kbd> tipografia seguinte (<kbd>Shift</kbd>+<kbd>T</kbd> anterior)</li>
