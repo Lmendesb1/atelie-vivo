@@ -134,6 +134,14 @@ function atualizarUrl() {
 let escolhas = carregarEscolhas();
 const raiz = document.documentElement;
 
+// Resumo do design em palavras, para quem usa leitor de ecrã:
+// a cor e a forma veem-se, mas também têm de se poder ouvir
+function descricaoDoDesign(atual) {
+  const movimento = atual.movimento ? "partículas ligadas" : "partículas desligadas";
+  return `Paleta ${PALETAS[atual.paleta].nome}, tipografia ${TIPOGRAFIAS[atual.tipografia].nome}, ` +
+    `cantos de ${atual.cantos}px, respiro de ${atual.respiro}px, ${movimento}.`;
+}
+
 function guardar() {
   try { localStorage.setItem(CHAVE, JSON.stringify(escolhas)); } catch { /* navegador sem espaço: segue o jogo */ }
 }
@@ -169,6 +177,12 @@ function aplicar() {
   document.getElementById("cantos-valor").textContent = escolhas.cantos + "px";
   document.getElementById("respiro-valor").textContent = escolhas.respiro + "px";
   document.getElementById("movimento").checked = escolhas.movimento;
+
+  // A descrição falada acompanha o visual, sempre que ele muda
+  const descricao = document.getElementById("descricao-design");
+  if (descricao) descricao.textContent = descricaoDoDesign(escolhas);
+  const cartaz = document.getElementById("cartaz");
+  if (cartaz) cartaz.setAttribute("aria-label", `Pré-visualização do design. ${descricaoDoDesign(escolhas)}`);
 
   guardar();
   atualizarUrl();
@@ -236,8 +250,10 @@ function atualizarContraste() {
     lista.appendChild(item);
   }
 
-  // O selo resume pelo par mais fraco: é ele que manda na leitura
+  // O selo resume pelo par mais fraco: é ele que manda na leitura.
+  // O aria-label traduz a sigla, para não ser só "AAA" solto no ar
   selo.textContent = nivelDeContraste(piorRazao);
+  selo.setAttribute("aria-label", `Nível geral de contraste: ${nivelDeContraste(piorRazao)}`);
   selo.dataset.nivel = piorRazao >= 4.5 ? "bom" : piorRazao >= 3 ? "medio" : "fraco";
 }
 
@@ -319,6 +335,10 @@ function apagarCombinacao(indice) {
   guardarGaleria();
   desenharGaleria();
   avisar(`Combinação apagada: ${nome}.`);
+  // O botão que foi clicado deixou de existir: sem isto, quem navega
+  // pelo teclado perdia o foco e voltava ao início da página
+  const guardarBotao = document.getElementById("guardar-combinacao");
+  if (guardarBotao && typeof guardarBotao.focus === "function") guardarBotao.focus();
 }
 
 // Desenha os cartões da galeria: amostras de cor, nome e ações.
@@ -359,6 +379,7 @@ function desenharGaleria() {
     const aplicarBotao = document.createElement("button");
     aplicarBotao.type = "button";
     aplicarBotao.textContent = "Aplicar";
+    aplicarBotao.setAttribute("aria-label", `Aplicar combinação ${nomeDaCombinacao(combinacao)}`);
     aplicarBotao.addEventListener("click", () => aplicarCombinacao(indice));
     const apagarBotao = document.createElement("button");
     apagarBotao.type = "button";
@@ -375,6 +396,37 @@ function desenharGaleria() {
 
 /* ---------- Montar os botões de opção ---------- */
 
+// Para onde vai o foco dentro de um grupo de opções, conforme a tecla:
+// setas andam (dando a volta nas pontas), Home/End saltam para os extremos.
+// Devolve null para teclas que não são de navegação.
+function indiceAposTecla(atual, total, tecla) {
+  switch (tecla) {
+    case "ArrowRight":
+    case "ArrowDown": return (atual + 1) % total;
+    case "ArrowLeft":
+    case "ArrowUp": return (atual - 1 + total) % total;
+    case "Home": return 0;
+    case "End": return total - 1;
+    default: return null;
+  }
+}
+
+// Setas dentro do grupo movem o foco entre os botões, como num menu.
+// stopPropagation impede que o atalho global de setas também dispare:
+// uma tecla, uma ação só.
+function ligarSetasDoGrupo(caixa) {
+  caixa.addEventListener("keydown", (evento) => {
+    const botoes = [...caixa.querySelectorAll(".opcao")];
+    const atual = botoes.indexOf(document.activeElement);
+    if (atual === -1) return;
+    const destino = indiceAposTecla(atual, botoes.length, evento.key);
+    if (destino === null) return;
+    evento.preventDefault();
+    evento.stopPropagation();
+    botoes[destino].focus();
+  });
+}
+
 function montarOpcoes() {
   const caixaPaletas = document.getElementById("paletas");
   PALETAS.forEach((paleta, i) => {
@@ -384,9 +436,14 @@ function montarOpcoes() {
     const amostras = [paleta.cores.destaque, paleta.cores.destaque2, paleta.cores.superficie]
       .map((cor) => `<i style="background:${cor}"></i>`).join("");
     botao.innerHTML = `<span class="amostra" aria-hidden="true">${amostras}</span>${paleta.nome}`;
-    botao.addEventListener("click", () => { escolhas.paleta = i; aplicar(); });
+    botao.addEventListener("click", () => {
+      escolhas.paleta = i;
+      aplicar();
+      avisar(`Paleta: ${paleta.nome}.`);
+    });
     caixaPaletas.appendChild(botao);
   });
+  ligarSetasDoGrupo(caixaPaletas);
 
   const caixaTipos = document.getElementById("tipografias");
   TIPOGRAFIAS.forEach((tipo, i) => {
@@ -395,9 +452,14 @@ function montarOpcoes() {
     botao.className = "opcao";
     botao.textContent = tipo.nome;
     botao.style.fontFamily = tipo.titulo;
-    botao.addEventListener("click", () => { escolhas.tipografia = i; aplicar(); });
+    botao.addEventListener("click", () => {
+      escolhas.tipografia = i;
+      aplicar();
+      avisar(`Tipografia: ${tipo.nome}.`);
+    });
     caixaTipos.appendChild(botao);
   });
+  ligarSetasDoGrupo(caixaTipos);
 }
 
 /* ---------- Controles ---------- */
@@ -411,10 +473,17 @@ function ligarControles() {
     escolhas.respiro = Number(evento.target.value);
     aplicar();
   });
+  // O anúncio sai no fim do ajuste ("change"), não a cada pixel do
+  // arrasto — senão o leitor de ecrã não parava de falar
+  document.getElementById("cantos").addEventListener("change", () =>
+    avisar(`Cantos arredondados: ${escolhas.cantos}px.`));
+  document.getElementById("respiro").addEventListener("change", () =>
+    avisar(`Respiro: ${escolhas.respiro}px.`));
   document.getElementById("movimento").addEventListener("change", (evento) => {
     escolhas.movimento = evento.target.checked;
     aplicar();
     if (escolhas.movimento) iniciarParticulas(); else pararParticulas();
+    avisar(escolhas.movimento ? "Partículas ligadas." : "Partículas desligadas.");
   });
 
   document.getElementById("botao-surpresa").addEventListener("click", gerarSurpresa);
@@ -422,6 +491,7 @@ function ligarControles() {
   document.getElementById("repor").addEventListener("click", () => {
     escolhas = { ...PADRAO };
     aplicar();
+    if (escolhas.movimento) iniciarParticulas(); else pararParticulas();
     avisar("Design reposto para o padrão.");
   });
 
@@ -533,14 +603,26 @@ function acaoDoAtalho(tecla, modificadores = {}) {
 
 let apresentando = false;
 let telaCheiaAtiva = false;
+let focoAntesDaApresentacao = null;
 
 // Liga/desliga o modo apresentação: o CSS esconde tudo menos o cartaz
-// (e o botão de sair), para mostrar o design a alguém sem distrações
+// (e o botão de sair), para mostrar o design a alguém sem distrações.
+// O foco acompanha: entra para o botão de sair (o único visível) e,
+// ao sair, volta para onde estava — ninguém fica "perdido" na página.
 function atualizarModoApresentacao(ativo) {
   apresentando = ativo;
   if (document.body) document.body.classList.toggle("modo-apresentacao", ativo);
   const botao = document.getElementById("apresentar");
   if (botao) botao.setAttribute("aria-pressed", String(ativo));
+
+  if (ativo) {
+    focoAntesDaApresentacao = document.activeElement || null;
+    const sair = document.getElementById("sair-apresentacao");
+    if (sair && typeof sair.focus === "function") sair.focus();
+  } else if (focoAntesDaApresentacao && typeof focoAntesDaApresentacao.focus === "function") {
+    focoAntesDaApresentacao.focus();
+    focoAntesDaApresentacao = null;
+  }
 }
 
 async function alternarApresentacao() {
@@ -876,6 +958,17 @@ if (Object.keys(lerEscolhasDaUrl()).length) {
   avisar("Design carregado a partir do link partilhado. Mexa à vontade!");
 }
 
-// Quem pediu menos movimento no sistema começa com as partículas paradas
-const prefereCalma = matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (escolhas.movimento && !prefereCalma) iniciarParticulas();
+// Quem pediu menos movimento no sistema começa com as partículas paradas.
+// Se a preferência mudar com a página aberta, as partículas obedecem na hora.
+const consultaCalma = matchMedia("(prefers-reduced-motion: reduce)");
+if (escolhas.movimento && !consultaCalma.matches) iniciarParticulas();
+if (typeof consultaCalma.addEventListener === "function") {
+  consultaCalma.addEventListener("change", (evento) => {
+    if (evento.matches) {
+      pararParticulas();
+      avisar("Movimento reduzido detetado: partículas paradas.");
+    } else if (escolhas.movimento) {
+      iniciarParticulas();
+    }
+  });
+}
