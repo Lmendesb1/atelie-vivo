@@ -67,7 +67,7 @@ function carregarApp() {
   const devolver = "\n;({ PALETAS, TIPOGRAFIAS, MAXIMO_GALERIA, numeroEntre," +
     " escolhasValidas, razaoDeContraste, nivelDeContraste, mesmaCombinacao," +
     " galeriaValida, adicionarCombinacao, nomeDaCombinacao, quebrarLinhas," +
-    " proximoIndice, acaoDoAtalho });";
+    " proximoIndice, acaoDoAtalho, descricaoDoDesign, indiceAposTecla });";
   return vm.runInContext(codigo + devolver, contexto);
 }
 
@@ -213,4 +213,29 @@ test("acaoDoAtalho ignora teclas com Ctrl/Cmd/Alt e teclas sem atalho", () => {
   assert.equal(app.acaoDoAtalho("p", { alt: true }), null);
   assert.equal(app.acaoDoAtalho("x"), null);
   assert.equal(app.acaoDoAtalho("1"), null);
+});
+
+/* ---------- Acessibilidade ---------- */
+
+test("descricaoDoDesign resume o design em palavras para o leitor de ecrã", () => {
+  const descricao = app.descricaoDoDesign(
+    { paleta: 2, tipografia: 1, cantos: 32, respiro: 40, movimento: false });
+  assert.equal(descricao,
+    "Paleta Areia clara, tipografia Editorial, cantos de 32px, respiro de 40px, partículas desligadas.");
+  assert.match(app.descricaoDoDesign(
+    { paleta: 0, tipografia: 0, cantos: 24, respiro: 28, movimento: true }), /partículas ligadas/);
+});
+
+test("indiceAposTecla anda com as setas e dá a volta nas pontas", () => {
+  assert.equal(app.indiceAposTecla(0, 8, "ArrowRight"), 1);
+  assert.equal(app.indiceAposTecla(7, 8, "ArrowDown"), 0);
+  assert.equal(app.indiceAposTecla(0, 8, "ArrowLeft"), 7);
+  assert.equal(app.indiceAposTecla(3, 8, "ArrowUp"), 2);
+});
+
+test("indiceAposTecla salta com Home/End e ignora outras teclas", () => {
+  assert.equal(app.indiceAposTecla(5, 8, "Home"), 0);
+  assert.equal(app.indiceAposTecla(5, 8, "End"), 7);
+  assert.equal(app.indiceAposTecla(5, 8, "Enter"), null);
+  assert.equal(app.indiceAposTecla(5, 8, "Tab"), null); // Tab continua do navegador
 });

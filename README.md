@@ -35,10 +35,16 @@
   (com `Shift` para trás, ou as setas), `S` surpresa, `G` guardar,
   `M` partículas, `C` copiar CSS, `L` copiar link, `E` exportar PNG;
   atalhos com Ctrl/Cmd/Alt continuam a ser do navegador
+- ♿ **Acessibilidade a sério** — link de salto para os controles, setas do
+  teclado dentro dos grupos de paletas/tipografias (com `Home`/`End`), foco
+  que entra e sai do modo apresentação sem se perder, alvos de toque de
+  44px, suporte a cores forçadas e a `prefers-reduced-motion`, e cada
+  mudança de design anunciada em palavras para leitores de ecrã
+  (a descrição falada acompanha sempre o visual)
 - 💾 **Memória local** — as escolhas ficam guardadas no navegador do visitante
 - 🧪 **Testes automatizados** das funções puras (validação, contraste WCAG,
-  galeria, quebra de linhas e atalhos), sem bibliotecas:
-  `node --test tests/testes.js`
+  galeria, quebra de linhas, atalhos e acessibilidade), sem bibliotecas:
+  `node --test tests/testes.js` (20 testes)
 
 ## Como usar
 
@@ -53,7 +59,8 @@ cd atelie-vivo
 
 ## Tecnologias
 
-- **HTML5** semântico e acessível (foco visível, `aria-pressed`, `prefers-reduced-motion`)
+- **HTML5** semântico e acessível (link de salto, marcos nomeados,
+  `aria-pressed`, foco visível, `prefers-reduced-motion`, cores forçadas)
 - **CSS3** com variáveis (design tokens), `color-mix()` e layout em grid responsivo
 - **JavaScript puro** — sem frameworks, sem bibliotecas, sem APIs externas, sem custos
 
@@ -84,7 +91,7 @@ Este projeto cresce um pouco todos os dias. Próximos passos planejados:
 - [x] Galeria de combinações salvas pelo visitante
 - [x] Novas paletas e tipografias, com testes das funções puras
 - [x] Modo de apresentação em tela cheia, com atalhos de teclado
-- [ ] Acessibilidade: navegação por teclado, foco e leitores de ecrã
+- [x] Acessibilidade: navegação por teclado, foco e leitores de ecrã
 - [ ] Performance: partículas adaptativas e pausa fora do ecrã
 - [ ] Publicar no GitHub Pages com domínio próprio
 
