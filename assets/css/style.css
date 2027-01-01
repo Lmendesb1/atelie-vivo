@@ -70,10 +70,14 @@ body {
   transition: background 0.5s ease, color 0.5s ease;
 }
 
-/* O canvas fica atrás de tudo e nunca bloqueia cliques */
+/* O canvas fica atrás de tudo e nunca bloqueia cliques.
+   Ocupa o ecrã inteiro no CSS, mas por dentro desenha numa
+   resolução limitada (ver app.js): bonito sem pesar no aparelho. */
 #fundo {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 0;
   pointer-events: none;
 }
@@ -272,7 +276,8 @@ input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--destaqu
   font-variant-numeric: tabular-nums;
 }
 .contraste-lista li { padding: 2px 0; }
-.contraste-nota { margin: 0; color: var(--texto-suave); font-size: 0.82rem; }
+.contraste-nota, .nota-desempenho { margin: 0; color: var(--texto-suave); font-size: 0.82rem; }
+.nota-desempenho { margin-top: 8px; }
 
 /* Galeria: cada cartão veste as cores e os cantos da combinação guardada */
 .galeria-cabecalho {
