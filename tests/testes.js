@@ -67,7 +67,9 @@ function carregarApp() {
   const devolver = "\n;({ PALETAS, TIPOGRAFIAS, MAXIMO_GALERIA, numeroEntre," +
     " escolhasValidas, razaoDeContraste, nivelDeContraste, mesmaCombinacao," +
     " galeriaValida, adicionarCombinacao, nomeDaCombinacao, quebrarLinhas," +
-    " proximoIndice, acaoDoAtalho, descricaoDoDesign, indiceAposTecla });";
+    " proximoIndice, acaoDoAtalho, descricaoDoDesign, indiceAposTecla," +
+    " quantidadeDeParticulas, ajustarQuantidade, deveAnimar," +
+    " MINIMO_PARTICULAS, MAXIMO_PARTICULAS });";
   return vm.runInContext(codigo + devolver, contexto);
 }
 
@@ -238,4 +240,42 @@ test("indiceAposTecla salta com Home/End e ignora outras teclas", () => {
   assert.equal(app.indiceAposTecla(5, 8, "End"), 7);
   assert.equal(app.indiceAposTecla(5, 8, "Enter"), null);
   assert.equal(app.indiceAposTecla(5, 8, "Tab"), null); // Tab continua do navegador
+});
+
+/* ---------- Performance: partículas adaptativas ---------- */
+
+test("quantidadeDeParticulas cresce com a tela e respeita o teto", () => {
+  const telemovel = app.quantidadeDeParticulas(390, 844);
+  const portatil = app.quantidadeDeParticulas(1366, 768);
+  const monitorGrande = app.quantidadeDeParticulas(3840, 2160);
+  assert.ok(telemovel < portatil);
+  assert.equal(monitorGrande, app.MAXIMO_PARTICULAS);
+  assert.ok(telemovel >= app.MINIMO_PARTICULAS);
+  assert.equal(app.quantidadeDeParticulas(0, 0), 0);
+});
+
+test("aparelho fraco ou poupança de dados reduz as partículas", () => {
+  const normal = app.quantidadeDeParticulas(1920, 1080);
+  const fraco = app.quantidadeDeParticulas(1920, 1080, { nucleos: 2, memoria: 2 });
+  const poupanca = app.quantidadeDeParticulas(1920, 1080, { poupancaDados: true });
+  assert.ok(fraco < normal, `${fraco} devia ser menos que ${normal}`);
+  assert.ok(poupanca < normal, `${poupanca} devia ser menos que ${normal}`);
+});
+
+test("ajustarQuantidade tira partículas quando os quadros demoram", () => {
+  assert.equal(app.ajustarQuantidade(100, 30, 110), 75); // lento: -25%
+  assert.equal(app.ajustarQuantidade(100, 18, 110), 100); // aceitável: fica
+  assert.equal(app.ajustarQuantidade(50, 10, 110), 55); // com folga: +10%
+  assert.equal(app.ajustarQuantidade(110, 10, 110), 110); // nunca passa o limite
+  assert.equal(app.ajustarQuantidade(13, 40, 110),
+    app.MINIMO_PARTICULAS); // nem desce abaixo do mínimo
+});
+
+test("deveAnimar pausa com aba escondida, fundo fora do ecrã ou movimento reduzido", () => {
+  const ligado = { movimento: true, movimentoReduzido: false, paginaVisivel: true, fundoVisivel: true };
+  assert.equal(app.deveAnimar(ligado), true);
+  assert.equal(app.deveAnimar({ ...ligado, movimento: false }), false);
+  assert.equal(app.deveAnimar({ ...ligado, movimentoReduzido: true }), false);
+  assert.equal(app.deveAnimar({ ...ligado, paginaVisivel: false }), false);
+  assert.equal(app.deveAnimar({ ...ligado, fundoVisivel: false }), false);
 });

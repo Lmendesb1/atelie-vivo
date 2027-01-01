@@ -41,10 +41,15 @@
   44px, suporte a cores forçadas e a `prefers-reduced-motion`, e cada
   mudança de design anunciada em palavras para leitores de ecrã
   (a descrição falada acompanha sempre o visual)
+- ⚡ **Performance adaptativa** — a quantidade de partículas ajusta-se ao
+  tamanho da tela, à força do aparelho (núcleos/memória, poupança de dados)
+  e à fluidez real dos quadros; a animação pausa sozinha quando a aba está
+  escondida ou o fundo sai do ecrã, e o canvas desenha numa resolução
+  limitada em ecrãs muito densos, para não gastar bateria à toa
 - 💾 **Memória local** — as escolhas ficam guardadas no navegador do visitante
 - 🧪 **Testes automatizados** das funções puras (validação, contraste WCAG,
-  galeria, quebra de linhas, atalhos e acessibilidade), sem bibliotecas:
-  `node --test tests/testes.js` (20 testes)
+  galeria, quebra de linhas, atalhos, acessibilidade e performance),
+  sem bibliotecas: `node --test tests/testes.js` (24 testes)
 
 ## Como usar
 
@@ -92,7 +97,7 @@ Este projeto cresce um pouco todos os dias. Próximos passos planejados:
 - [x] Novas paletas e tipografias, com testes das funções puras
 - [x] Modo de apresentação em tela cheia, com atalhos de teclado
 - [x] Acessibilidade: navegação por teclado, foco e leitores de ecrã
-- [ ] Performance: partículas adaptativas e pausa fora do ecrã
+- [x] Performance: partículas adaptativas e pausa fora do ecrã
 - [ ] Publicar no GitHub Pages com domínio próprio
 
 ## Sobre o autor
