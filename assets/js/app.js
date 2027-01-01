@@ -324,7 +324,7 @@ function aplicarCombinacao(indice) {
   if (!galeria[indice]) return;
   escolhas = escolhasValidas(galeria[indice]);
   aplicar();
-  if (escolhas.movimento) iniciarParticulas(); else pararParticulas();
+  sincronizarParticulas();
   avisar(`Combinação aplicada: ${nomeDaCombinacao(escolhas)}.`);
 }
 
@@ -482,7 +482,7 @@ function ligarControles() {
   document.getElementById("movimento").addEventListener("change", (evento) => {
     escolhas.movimento = evento.target.checked;
     aplicar();
-    if (escolhas.movimento) iniciarParticulas(); else pararParticulas();
+    sincronizarParticulas();
     avisar(escolhas.movimento ? "Partículas ligadas." : "Partículas desligadas.");
   });
 
@@ -491,7 +491,7 @@ function ligarControles() {
   document.getElementById("repor").addEventListener("click", () => {
     escolhas = { ...PADRAO };
     aplicar();
-    if (escolhas.movimento) iniciarParticulas(); else pararParticulas();
+    sincronizarParticulas();
     avisar("Design reposto para o padrão.");
   });
 
@@ -688,7 +688,7 @@ function executarAcao(acao) {
     case "movimento":
       escolhas.movimento = !escolhas.movimento;
       aplicar();
-      if (escolhas.movimento) iniciarParticulas(); else pararParticulas();
+      sincronizarParticulas();
       avisar(escolhas.movimento ? "Partículas ligadas." : "Partículas desligadas.");
       break;
   }
@@ -853,7 +853,7 @@ function exportarCartaz() {
   }, "image/png");
 }
 
-/* ---------- Partículas do fundo ---------- */
+/* ---------- Partículas do fundo (com modo leve automático) ---------- */
 
 const canvas = document.getElementById("fundo");
 const contexto = canvas.getContext("2d");
@@ -861,30 +861,131 @@ let particulas = [];
 let animacao = null;
 const rato = { x: -9999, y: -9999 };
 
-function dimensionar() {
-  canvas.width = innerWidth;
-  canvas.height = innerHeight;
+// Estado para decidir se vale a pena animar: animar o que ninguém vê
+// só gasta bateria e processador
+let paginaVisivel = true;
+let fundoVisivel = true;
+let movimentoReduzido = false;
+let limiteParticulas = 0;
+let larguraTela = 0;
+let alturaTela = 0;
+
+const MINIMO_PARTICULAS = 12;
+const MAXIMO_PARTICULAS = 110;
+
+// Quantas partículas o aparelho aguenta bem: proporcional à tela, mas
+// menos em aparelhos fracos ou com a poupança de dados ligada —
+// o efeito continua bonito, só fica mais leve
+function quantidadeDeParticulas(largura, altura, aparelho = {}) {
+  const area = largura * altura;
+  if (!Number.isFinite(area) || area <= 0) return 0;
+  let fator = 1;
+  if (aparelho.poupancaDados) fator *= 0.5;
+  if (aparelho.nucleos && aparelho.nucleos <= 2) fator *= 0.7;
+  else if (aparelho.nucleos && aparelho.nucleos <= 4) fator *= 0.85;
+  if (aparelho.memoria && aparelho.memoria <= 2) fator *= 0.7;
+  const total = Math.round((area / 16000) * fator);
+  return Math.min(MAXIMO_PARTICULAS, Math.max(MINIMO_PARTICULAS, total));
 }
 
-// Quantidade proporcional à tela, com teto para não pesar no telemóvel
-function criarParticulas() {
-  const total = Math.min(110, Math.floor((innerWidth * innerHeight) / 16000));
-  particulas = Array.from({ length: total }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
+// Ajuste pela fluidez real: se os quadros demoram (abaixo de ~50fps),
+// tira partículas; se sobra folga, devolve aos poucos até ao limite
+// do aparelho. É assim que o fundo se adapta sozinho a cada máquina.
+function ajustarQuantidade(atual, duracaoMediaMs, limite) {
+  if (!Number.isFinite(duracaoMediaMs) || atual <= 0) return atual;
+  if (duracaoMediaMs > 20) {
+    return Math.max(MINIMO_PARTICULAS, Math.floor(atual * 0.75));
+  }
+  if (duracaoMediaMs <= 17 && atual < limite) {
+    return Math.min(limite, atual + Math.max(1, Math.round(atual * 0.1)));
+  }
+  return atual;
+}
+
+// Só anima quando faz sentido: a pessoa ligou o movimento, não pediu
+// menos movimento no sistema, a página está visível e o fundo está no ecrã
+function deveAnimar(estado) {
+  return Boolean(estado.movimento && !estado.movimentoReduzido &&
+    estado.paginaVisivel !== false && estado.fundoVisivel !== false);
+}
+
+// O que o navegador conta sobre o aparelho, quando conta alguma coisa
+function dadosDoAparelho() {
+  if (typeof navigator === "undefined") return {};
+  return {
+    nucleos: navigator.hardwareConcurrency,
+    memoria: navigator.deviceMemory,
+    poupancaDados: Boolean(navigator.connection && navigator.connection.saveData),
+  };
+}
+
+function dimensionar() {
+  larguraTela = innerWidth;
+  alturaTela = innerHeight;
+  // Em ecrãs muito densos, desenhar em resolução total custa caro e
+  // quase não se nota num fundo desfocado: 1.5x chega e sobra
+  const densidade = typeof devicePixelRatio === "number" ? devicePixelRatio : 1;
+  const escala = Math.min(densidade, 1.5);
+  canvas.width = Math.round(larguraTela * escala);
+  canvas.height = Math.round(alturaTela * escala);
+  canvas.style.width = "100%";
+  canvas.style.height = "100%";
+  if (typeof contexto.setTransform === "function") {
+    contexto.setTransform(escala, 0, 0, escala, 0, 0);
+  }
+  limiteParticulas = quantidadeDeParticulas(larguraTela, alturaTela, dadosDoAparelho());
+}
+
+function criarUmaParticula() {
+  return {
+    x: Math.random() * larguraTela,
+    y: Math.random() * alturaTela,
     vx: (Math.random() - 0.5) * 0.35,
     vy: (Math.random() - 0.5) * 0.35,
     raio: 1 + Math.random() * 2.2,
-    tom: Math.random() < 0.5 ? "--destaque" : "--destaque-2",
-  }));
+    tom: Math.random() < 0.5 ? "destaque" : "destaque2",
+  };
 }
 
-function desenhar() {
-  contexto.clearRect(0, 0, canvas.width, canvas.height);
-  const cores = {
-    "--destaque": getComputedStyle(raiz).getPropertyValue("--destaque").trim(),
-    "--destaque-2": getComputedStyle(raiz).getPropertyValue("--destaque-2").trim(),
-  };
+// Chega ao total pedido sem deitar fora as partículas que já existem:
+// quem está a ver não nota saltos quando a janela muda de tamanho
+function ajustarParticulasPara(total) {
+  if (particulas.length > total) particulas.length = total;
+  while (particulas.length < total) particulas.push(criarUmaParticula());
+}
+
+// Medição da fluidez: média da duração dos últimos quadros.
+// Saltos grandes (troca de aba, janela minimizada) não contam,
+// porque não dizem nada sobre a velocidade do aparelho.
+let ultimoQuadro = null;
+let somaDuracoes = 0;
+let quadrosMedidos = 0;
+
+function medirFluidez(agora) {
+  if (typeof agora !== "number") return;
+  if (ultimoQuadro !== null) {
+    const duracao = agora - ultimoQuadro;
+    if (duracao > 0 && duracao <= 250) {
+      somaDuracoes += duracao;
+      quadrosMedidos += 1;
+    }
+  }
+  ultimoQuadro = agora;
+  // Avalia de ~1,5 em 1,5 segundos: reagir a cada quadro era nervosismo
+  if (quadrosMedidos >= 90) {
+    const media = somaDuracoes / quadrosMedidos;
+    ajustarParticulasPara(ajustarQuantidade(particulas.length, media, limiteParticulas));
+    somaDuracoes = 0;
+    quadrosMedidos = 0;
+  }
+}
+
+function desenhar(agora) {
+  medirFluidez(agora);
+  contexto.clearRect(0, 0, larguraTela, alturaTela);
+  // As cores já estão nos dados da paleta: lê-las daqui evita pedir
+  // os estilos calculados ao navegador 60 vezes por segundo
+  const cores = PALETAS[escolhas.paleta].cores;
 
   for (const p of particulas) {
     // As partículas fogem de leve do cursor, como poeira ao vento
@@ -902,10 +1003,10 @@ function desenhar() {
     p.vy *= 0.985;
 
     // Saiu de um lado, volta pelo outro
-    if (p.x < -10) p.x = canvas.width + 10;
-    if (p.x > canvas.width + 10) p.x = -10;
-    if (p.y < -10) p.y = canvas.height + 10;
-    if (p.y > canvas.height + 10) p.y = -10;
+    if (p.x < -10) p.x = larguraTela + 10;
+    if (p.x > larguraTela + 10) p.x = -10;
+    if (p.y < -10) p.y = alturaTela + 10;
+    if (p.y > alturaTela + 10) p.y = -10;
 
     contexto.beginPath();
     contexto.arc(p.x, p.y, p.raio, 0, Math.PI * 2);
@@ -932,19 +1033,68 @@ function onda(x, y) {
 function iniciarParticulas() {
   if (animacao !== null) return;
   dimensionar();
-  if (!particulas.length) criarParticulas();
+  if (!particulas.length) ajustarParticulasPara(limiteParticulas);
+  ultimoQuadro = null; // recomeça a medição, sem contar o tempo parado
   desenhar();
 }
 
 function pararParticulas() {
   if (animacao !== null) cancelAnimationFrame(animacao);
   animacao = null;
-  contexto.clearRect(0, 0, canvas.width, canvas.height);
+  ultimoQuadro = null;
+  somaDuracoes = 0;
+  quadrosMedidos = 0;
+  contexto.clearRect(0, 0, larguraTela, alturaTela);
 }
 
-addEventListener("resize", () => { dimensionar(); criarParticulas(); });
-addEventListener("pointermove", (evento) => { rato.x = evento.clientX; rato.y = evento.clientY; });
-addEventListener("pointerdown", (evento) => onda(evento.clientX, evento.clientY));
+// Um só sítio decide ligar ou desligar, juntando todas as condições:
+// interruptor da página, preferência do sistema e visibilidade
+function sincronizarParticulas() {
+  if (deveAnimar({
+    movimento: escolhas.movimento,
+    movimentoReduzido,
+    paginaVisivel,
+    fundoVisivel,
+  })) {
+    iniciarParticulas();
+  } else {
+    pararParticulas();
+  }
+}
+
+// Redimensionar dispara dezenas de eventos seguidos ao arrastar a janela:
+// espera a poeira assentar antes de redimensionar o canvas
+let temporizadorResize = null;
+addEventListener("resize", () => {
+  clearTimeout(temporizadorResize);
+  temporizadorResize = setTimeout(() => {
+    dimensionar();
+    if (particulas.length) {
+      ajustarParticulasPara(Math.min(particulas.length, limiteParticulas));
+    }
+    if (animacao === null) sincronizarParticulas();
+  }, 150);
+});
+// passive: estes ouvintes nunca travam o scroll, e o navegador agradece
+addEventListener("pointermove", (evento) => { rato.x = evento.clientX; rato.y = evento.clientY; }, { passive: true });
+addEventListener("pointerdown", (evento) => onda(evento.clientX, evento.clientY), { passive: true });
+
+// Aba escondida ou janela minimizada: pausa, e retoma ao voltar
+if (typeof document.addEventListener === "function") {
+  document.addEventListener("visibilitychange", () => {
+    paginaVisivel = !document.hidden;
+    sincronizarParticulas();
+  });
+}
+
+// Fundo fora do ecrã (ou escondido por cores forçadas): também pausa
+if (typeof IntersectionObserver === "function") {
+  const observador = new IntersectionObserver((entradas) => {
+    fundoVisivel = entradas.some((entrada) => entrada.isIntersecting);
+    sincronizarParticulas();
+  });
+  observador.observe(canvas);
+}
 
 /* ---------- Arranque ---------- */
 
@@ -961,14 +1111,15 @@ if (Object.keys(lerEscolhasDaUrl()).length) {
 // Quem pediu menos movimento no sistema começa com as partículas paradas.
 // Se a preferência mudar com a página aberta, as partículas obedecem na hora.
 const consultaCalma = matchMedia("(prefers-reduced-motion: reduce)");
-if (escolhas.movimento && !consultaCalma.matches) iniciarParticulas();
+movimentoReduzido = consultaCalma.matches;
+paginaVisivel = typeof document.hidden === "boolean" ? !document.hidden : true;
+sincronizarParticulas();
 if (typeof consultaCalma.addEventListener === "function") {
   consultaCalma.addEventListener("change", (evento) => {
+    movimentoReduzido = evento.matches;
+    sincronizarParticulas();
     if (evento.matches) {
-      pararParticulas();
       avisar("Movimento reduzido detetado: partículas paradas.");
-    } else if (escolhas.movimento) {
-      iniciarParticulas();
     }
   });
 }
